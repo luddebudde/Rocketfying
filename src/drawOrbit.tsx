@@ -15,6 +15,11 @@ import { app } from "./app";
 import * as PIXI from "pixi.js";
 import { add, divVar, multVar, sub } from "./math/vec";
 import { worldContainer } from "./createSprite";
+import { GameObject } from "./changeWorldObject";
+import {
+  doCirclesOverlap,
+  doesPlanetCollideWithAny,
+} from "./math/doCirclesOverlapp";
 
 // import { Graphics } from "pixi.js";
 // import { app } from "./app";
@@ -82,11 +87,12 @@ interface OrbitalTrail {
 
 const playerTrail: OrbitalTrail = { positions: [], maxLength: 200 };
 
-function cloneObject(p: Planet | Player): Planet | Player {
+function cloneObject(p: GameObject) {
   return {
     ...p,
     x: p.x,
     y: p.y,
+    break: false,
     vel: { x: p.vel.x, y: p.vel.y },
   };
 }
@@ -116,94 +122,65 @@ lineContainer.addChild(futureTrailGraphics);
 
 export const drawOrbit = (
   GForce: number,
-  time,
-  world: World,
+  worldObjectArray: GameObject[],
   player: Player
 ) => {
-  const planets = world.planets.map(cloneObject);
+  // const futurePlayer = cloneObject(player);
 
-  const futurePlayer = cloneObject(player);
-
-  const futurePositions: Vec2[] = [];
-
+  // const timeStep = 1050; // sekunder per steg
+  // const steps = 10000; // hur många punkter du vill rita
   const timeStep = 5; // sekunder per steg
-  const steps = 3000; // hur många punkter du vill rita
+  const steps = 200; // hur många punkter du vill rita
 
-  playerTrail.positions.push({ x: player.x, y: player.y });
+  // playerTrail.positions.push({ x: player.x, y: player.y });
 
-  // Begränsa antalet punkter för prestanda
-  // if (playerTrail.positions.length > playerTrail.maxLength) {
-  //   playerTrail.positions.shift();
-  // }
+  const futurePlanets: GameObject[] = worldObjectArray.map(cloneObject);
 
-  // if (planet.type === "player") {
-  //   // console.log(player);
+  const futurePositions: Vec2[][] = worldObjectArray.map((planet) => {
+    return [];
+  });
 
-  //   return;
-  // }
+  // console.log(planets);
 
-  // let previousPos: Vec2 = { x: player.x, y: player.y };
-  // let previousVel: Vec2 = player.vel;
   for (let i = 0; i < steps; i++) {
-    let totalGrav: Vec2 = origo();
-    planets.forEach((planet) => {
-      const gravityForce = calculateGravity(GForce, futurePlayer, planet);
+    futurePlanets.forEach((currentPlanet, index) => {
+      if (currentPlanet.break) {
+        return;
+      }
+      futurePlanets.forEach((gravPlanet) => {
+        if (currentPlanet.type === gravPlanet.type) {
+          return;
+        }
+        const gravityForce = calculateGravity(
+          GForce,
+          currentPlanet,
+          gravPlanet
+        );
 
-      const acceleration = divVar(gravityForce, futurePlayer.mass);
-      const deltaV = acceleration;
-      futurePlayer.vel.x += deltaV.x;
-      futurePlayer.vel.y += deltaV.y;
-    });
+        const acceleration = divVar(
+          multVar(gravityForce, timeStep),
+          currentPlanet.mass
+        );
 
-    futurePlayer.x += futurePlayer.vel.x * timeStep;
-    futurePlayer.y += futurePlayer.vel.y * timeStep;
+        // console.log(currentPlanet.type, gravPlanet.type, gravityForce);
 
-    // previousPos.x = futurePlayer.x;
-    // previousPos.y = futurePlayer.y;
+        const deltaV = acceleration;
+        currentPlanet.vel.x += deltaV.x;
+        currentPlanet.vel.y += deltaV.y;
+      });
 
-    // previousVel = nextVel;
-    // futurePlayer.vel = previousVel;
-    // futurePlayer.vel.y += playerAcc.y * timeStep;
-    // futurePlayer.x = previousPos.x + previousVel.x;
-    // futurePlayer.y = previousPos.y + previousVel.y;
+      currentPlanet.x += currentPlanet.vel.x * timeStep;
+      currentPlanet.y += currentPlanet.vel.y * timeStep;
 
-    // previousVel = player.vel;
+      if (doesPlanetCollideWithAny(currentPlanet, futurePlanets)) {
+        currentPlanet.break = true;
+        return;
+      }
 
-    // previousPos = add(previousPos, futurePlayer.vel);
-
-    // // Uppdatera positioner
-    // futurePlanets.forEach((p) => {
-    //   p.x += p.vel.x * timeStep;
-    //   p.y += p.vel.y * timeStep;
-    // });
-
-    // Samla spelarens position
-    // Antag att spelaren påverkas av alla planeter, inklusive solen
-    // let playerAcc = origo();
-    // futurePlanets.forEach((p) => {
-    //   const force = calculateGravity(GForce, futurePlayer, p);
-    //   playerAcc.x += force.x / futurePlayer.mass;
-    //   playerAcc.y += force.y / futurePlayer.mass;
-    // });
-    // futurePlayer.vel.x += playerAcc.x * timeStep;
-    // futurePlayer.vel.y += playerAcc.y * timeStep;
-    // futurePlayer.x += futurePlayer.vel.x * timeStep;
-    // futurePlayer.y += futurePlayer.vel.y * timeStep;
-
-    // futurePlayer.x = 250 + 50 * i * worldContainer.scale.x;
-    // futurePlayer.y = 250 + 50 * i * worldContainer.scale.y;
-    // futurePlayer.x = 250;
-    // futurePlayer.y = 250;
-
-    // console.log(futurePlayer.x, futurePlayer.y);
-
-    const screenCenter = {
-      x: app.renderer.width / 2,
-      y: app.renderer.height / 2,
-    };
-    futurePositions.unshift({
-      x: screenCenter.x + (futurePlayer.x - player.x) * worldContainer.scale.x,
-      y: screenCenter.y + (futurePlayer.y - player.y) * worldContainer.scale.y,
+      futurePositions[index].unshift({
+        x: (currentPlanet.x - player.x) * worldContainer.scale.x,
+        y: (currentPlanet.y - player.y) * worldContainer.scale.y,
+      });
     });
   }
 
@@ -224,14 +201,27 @@ export const drawOrbit = (
   // console.log(futurePositions[0]);
 
   // console.log(worldContainer.children);
+  const screenCenter = {
+    x: app.renderer.width / 2,
+    y: app.renderer.height / 2,
+  };
+  // console.log(futurePositions);
 
-  futurePositions.length;
-  futureTrailGraphics.moveTo(futurePositions[0].x, futurePositions[0].y);
-  for (let i = 1; i < futurePositions.length; i++) {
-    // futurePositions[i];
-    futureTrailGraphics.lineTo(futurePositions[i].x, futurePositions[i].y);
-  }
-  futureTrailGraphics.stroke({ width: 20, color: 0xff0000, alpha: 1 });
+  console.log(futurePositions);
+
+  futurePositions.forEach((positionArray: Vec2[]) => {
+    futureTrailGraphics.moveTo(
+      (positionArray[0].x ?? 1) + screenCenter.x,
+      (positionArray[0].y ?? 1) + screenCenter.y
+    );
+    for (let i = 1; i < positionArray.length; i++) {
+      futureTrailGraphics.lineTo(
+        positionArray[i].x + screenCenter.x,
+        positionArray[i].y + screenCenter.y
+      );
+    }
+    futureTrailGraphics.stroke({ width: 20, color: 0xff0000, alpha: 1 });
+  });
 };
 
 // const trailGraphics = new Graphics();

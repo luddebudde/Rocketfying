@@ -121,7 +121,7 @@ import { drawOrbit } from "./drawOrbit";
     // "planets" are not suns/blackholes/entities
     // console.log(world.worldObjects);
 
-    drawOrbit(GForce, time, world, player);
+    drawOrbit(GForce, world.worldObjects, player);
 
     world.worldObjects.forEach((planet) => {
       // if (simulationSpeed <= 10) {
@@ -138,9 +138,6 @@ import { drawOrbit } from "./drawOrbit";
       // }
 
       world.worldObjects.forEach((secondPlanet) => {
-        if (planet === secondPlanet || planet.type === "blackhole") {
-          return;
-        }
         // if (planet.type === "player") {
         //   // console.log(player);
 

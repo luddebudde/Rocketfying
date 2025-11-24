@@ -50,6 +50,10 @@ export const rotateVec90 = (vec: Vec2): Vec2 => ({
   y: vec.x,
 });
 
+export const dot = (num1: Vec2, num2: Vec2) => {
+  return num1.x * num2.x + num1.y * num2.y;
+};
+
 const normalized = (vec: Vec2): Vec2 => {
   const length = lengthVec(vec);
   if (length === 0) {

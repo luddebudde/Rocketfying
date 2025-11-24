@@ -27,7 +27,7 @@ export type SolarSystem = {
 
 export const createSolarSystem = async (centerPos: Vec2, galaxy: Galaxy) => {
   const planetCount = Math.ceil(Math.random() * 8 + 3);
-  // const planetCount = 1;
+  // const planetCount = 0;
 
   const solarSystem: SolarSystem = {
     name: "",

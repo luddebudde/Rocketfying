@@ -1,4 +1,6 @@
+import { GameObject } from "../changeWorldObject";
 import { Player } from "../worldGeneration/createPlayer";
+import { Blackhole } from "../worldGeneration/objects/createBlackhole";
 import { origo, Planet, Vec2 } from "../worldGeneration/objects/createPlanet";
 import { getDirection, getDistance } from "./getDistance";
 import { multVar } from "./vec";
@@ -12,9 +14,12 @@ const gravityLaws = {
 
 export const calculateGravity = (
   GForce: number,
-  planet1: Pick<Planet | Player, "x" | "y" | "mass" | "type">,
-  planet2: Pick<Planet | Player, "x" | "y" | "mass" | "type">
+  planet1: Pick<GameObject, "x" | "y" | "mass" | "type">,
+  planet2: Pick<GameObject, "x" | "y" | "mass" | "type">
 ): Vec2 => {
+  if (planet1 === planet2 || planet1.type === "blackhole") {
+    return origo();
+  }
   // if (planet1.type === "planet" && planet2.type === "sun") {
   //   return origo();
   // }

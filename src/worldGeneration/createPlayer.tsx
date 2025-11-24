@@ -8,6 +8,7 @@ import { createWorldObject } from "./createWorldObject";
 
 export type Player = {
   type: "player";
+  name: string;
   x: number;
   y: number;
   vel: Vec2;
@@ -29,6 +30,7 @@ export const createPlayer = async (pos: Vec2) => {
 
   const player: Player = {
     type: "player",
+    name: "A41-27 Hak",
     x: pos.x,
     y: pos.y,
     vel: origo(),
