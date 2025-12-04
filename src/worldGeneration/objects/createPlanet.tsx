@@ -60,7 +60,7 @@ export const createPlanet = async (
 
   const planet: Planet = {
     ...protoPlanet,
-    name: "hello",
+    name: "FUS",
     type: "planet",
     vel: origo(),
     rotation: rotation,
@@ -75,6 +75,8 @@ export const createPlanet = async (
   // console.log(galaxy);
 
   planet.vel = add(calculateOrbitSpeed(GForce, planet, sun), sun.vel);
+
+  // console.log(planet.homeSystem);
 
   // planet.vel = sunOrbit;
 

@@ -7,7 +7,7 @@ import {
 import { screenSize, simulationSpeed, world } from "./world";
 import { app } from "./app";
 import { GForce } from "./world";
-import { createPlayer, player } from "./worldGeneration/createPlayer";
+
 import { keys, setupKeyboardListeners } from "./keyListner";
 import { add, addVar, divVar, multVar, sub, subVar } from "./math/vec";
 import { changeWorldObject } from "./changeWorldObject";
@@ -19,6 +19,8 @@ import { findClosestPlanet } from "./findClosestPlanet";
 import { getDistance } from "./math/getDistance";
 import { generateGalaxy } from "./worldGeneration/generateGalaxy";
 import { drawOrbit } from "./drawOrbit";
+import { doCirclesOverlap } from "./math/doCirclesOverlapp";
+import { player } from "./worldGeneration/createPlayer";
 
 (async () => {
   const bgTexture: Texture = await Assets.load("/background.png");
@@ -60,9 +62,6 @@ import { drawOrbit } from "./drawOrbit";
   // console.log(worldContainer, "worldcointaner");
 
   app.ticker.add((time) => {
-    worldContainer.x = -player.x * worldContainer.scale.x + screenSize.x / 2;
-    worldContainer.y = -player.y * worldContainer.scale.y + screenSize.y / 2;
-
     // bgSprite.scale = worldContainer.scale;
 
     if (keys["KeyW"]) {
@@ -143,13 +142,20 @@ import { drawOrbit } from "./drawOrbit";
 
         //   return;
         // }
-
+        // if (
+        //   planet.homeSystem === undefined ||
+        //   secondPlanet.homeSystem === undefined
+        // ) {
+        //   return;
+        // }
+        // if (doCirclesOverlap(planet.homeSystem, secondPlanet.homeSystem)) {
         const gravityForce = calculateGravity(GForce, planet, secondPlanet);
 
         const acceleration = divVar(gravityForce, planet.mass);
         const deltaV = multVar(acceleration, time.deltaTime * simulationSpeed);
         planet.vel.x += deltaV.x;
         planet.vel.y += deltaV.y;
+        // }
       });
 
       planet.sprite.rotation -= 0.0005;
@@ -170,6 +176,8 @@ import { drawOrbit } from "./drawOrbit";
         worldObject.vel.y * time.deltaTime * simulationSpeed
       );
     });
+    worldContainer.x = -player.x * worldContainer.scale.x + screenSize.x / 2;
+    worldContainer.y = -player.y * worldContainer.scale.y + screenSize.y / 2;
   });
 })();
 

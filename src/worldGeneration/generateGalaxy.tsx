@@ -27,11 +27,11 @@ export const generateGalaxy = () => {
 
   const protoBlackhole: ProtoBlackhole = {
     type: "blackhole",
-    name: "0809-04Au",
+    name: "8Pu-09-04Au",
     x: 25000,
     y: 25000,
     radius: blackHoleSize,
-    mass: blackHoleSize * blackHoleSize,
+    mass: blackHoleSize * blackHoleSize * blackHoleSize,
     vel: origo(),
 
     galaxy: galaxy,
@@ -44,10 +44,10 @@ export const generateGalaxy = () => {
   createBlackhole(protoBlackhole);
   // galaxy.blackhole = createBlackhole(protoBlackhole);
 
-  // const randomSolarSystemCount = 5;
   const randomSolarSystemCount = 1;
+  // const randomSolarSystemCount = 1;
   for (let i = 0; i < randomSolarSystemCount; i++) {
-    const distanceOut = blackHoleSize * 5;
+    const distanceOut = Math.random() * blackHoleSize * 3 + blackHoleSize * 5;
     const angle = Math.random() * 2 * Math.PI;
     const relPos: Vec2 = {
       x: Math.cos(angle) * distanceOut * worldScale,

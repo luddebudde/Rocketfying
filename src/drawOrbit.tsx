@@ -129,12 +129,14 @@ export const drawOrbit = (
 
   // const timeStep = 1050; // sekunder per steg
   // const steps = 10000; // hur många punkter du vill rita
-  const timeStep = 5; // sekunder per steg
-  const steps = 200; // hur många punkter du vill rita
+  const timeStep = 9; // sekunder per steg
+  const steps = 100; // hur många punkter du vill rita
 
   // playerTrail.positions.push({ x: player.x, y: player.y });
 
-  const futurePlanets: GameObject[] = worldObjectArray.map(cloneObject);
+  const futurePlanets: Planet[] = worldObjectArray.map(cloneObject);
+
+  // console.log(futurePlanets);
 
   const futurePositions: Vec2[][] = worldObjectArray.map((planet) => {
     return [];
@@ -169,11 +171,33 @@ export const drawOrbit = (
         currentPlanet.vel.y += deltaV.y;
       });
 
-      currentPlanet.x += currentPlanet.vel.x * timeStep;
-      currentPlanet.y += currentPlanet.vel.y * timeStep;
+      // console.log(currentPlanet);
+      // console.log(currentPlanet.homeSystem);
+
+      // console.log(currentPlanet.homeSystem);
+
+      const sun = futurePlanets.find(
+        (p) => p.name === (currentPlanet.homeSystem?.sun?.name ?? "")
+      );
+      // console.log(currentPlanet.homeSystem, currentPlanet);
+      // console.log(sun);
+
+      // console.log(futurePlanets);
+      const currentSunVel = sun ? sun.vel : origo();
+      // if (currentSunVel === origo()) {
+      //   console.log(currentPlanet);
+      // }
+      // console.log(sun);
+
+      currentPlanet.x += (currentPlanet.vel.x - currentSunVel.x) * timeStep;
+      currentPlanet.y += (currentPlanet.vel.y - currentSunVel.y) * timeStep;
 
       if (doesPlanetCollideWithAny(currentPlanet, futurePlanets)) {
         currentPlanet.break = true;
+        futurePositions[index].unshift({
+          x: (currentPlanet.x - player.x) * worldContainer.scale.x,
+          y: (currentPlanet.y - player.y) * worldContainer.scale.y,
+        });
         return;
       }
 
@@ -207,12 +231,12 @@ export const drawOrbit = (
   };
   // console.log(futurePositions);
 
-  console.log(futurePositions);
+  // console.log(futurePositions);
 
   futurePositions.forEach((positionArray: Vec2[]) => {
     futureTrailGraphics.moveTo(
-      (positionArray[0].x ?? 1) + screenCenter.x,
-      (positionArray[0].y ?? 1) + screenCenter.y
+      positionArray[0].x + screenCenter.x,
+      positionArray[0].y + screenCenter.y
     );
     for (let i = 1; i < positionArray.length; i++) {
       futureTrailGraphics.lineTo(
@@ -220,7 +244,7 @@ export const drawOrbit = (
         positionArray[i].y + screenCenter.y
       );
     }
-    futureTrailGraphics.stroke({ width: 20, color: 0xff0000, alpha: 1 });
+    futureTrailGraphics.stroke({ width: 10, color: 0xff0000, alpha: 1 });
   });
 };
 

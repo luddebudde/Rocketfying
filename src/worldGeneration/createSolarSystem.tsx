@@ -57,7 +57,7 @@ export const createSolarSystem = async (centerPos: Vec2, galaxy: Galaxy) => {
   // sun.vel = calculateOrbitSpeed(GForce, sun, blackhole);
 
   let distanceFromSurface = 100;
-  const averageDistStep = 15000;
+  const averageDistStep = 10000;
 
   // createPlanet(sun, "sun");
 

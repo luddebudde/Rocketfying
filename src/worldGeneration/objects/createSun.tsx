@@ -29,6 +29,15 @@ export type Sun = {
   sprite: Sprite;
 };
 
+function randomLetters(len: number) {
+  const chars = "abcdefghijklmnopqrstuvwxyz";
+  let out = "";
+  for (let i = 0; i < len; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
 export const createSun = async (
   protoSun: ProtoPlanet,
   // pos: Vec2,
@@ -54,7 +63,7 @@ export const createSun = async (
   const sun: Sun = {
     ...protoSun,
     type: "sun",
-    name: "the SUN",
+    name: randomLetters(15),
     rotation: rotation,
     vel: vel,
     galaxy: galaxy,
