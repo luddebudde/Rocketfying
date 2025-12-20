@@ -2,7 +2,7 @@ import { Vec2 } from "./worldGeneration/objects/createPlanet";
 
 export type GameObject = {
   type: string;
-  name: string;
+  id: string;
   x: number;
   y: number;
   radius: number;

@@ -5,7 +5,7 @@ import { Player } from "./worldGeneration/createPlayer";
 import { origo, Planet, Vec2 } from "./worldGeneration/objects/createPlanet";
 import { app } from "./app";
 import * as PIXI from "pixi.js";
-import { add, divVar, multVar, sub } from "./math/vec";
+import { add, divVar, lengthVec, multVar, sub } from "./math/vec";
 import { worldContainer } from "./createSprite";
 import { GameObject } from "./changeWorldObject";
 import {
@@ -58,20 +58,59 @@ export const drawOrbit = (
   worldObjectArray: GameObject[],
   player: Player
 ) => {
-  const timeStep = 9;
-  const steps = 100;
+  const timeStep = 1;
+  const steps = 500;
 
   const futurePlanets: Planet[] = worldObjectArray.map(cloneObject);
 
-  const futurePositions: Vec2[][] = worldObjectArray.map((planet) => {
-    return [];
-  });
+  type Prediction = {
+    points: Vec2[];
+    color: string;
+    primaryBody:
+      | undefined
+      | {
+          id: string;
+          pos: Vec2;
+        };
+  };
+
+  const predictions = worldObjectArray.reduce<Record<string, Prediction>>(
+    (acc, planet) => {
+      const primaryResult = futurePlanets.reduce<
+        undefined | { id: string; force: number; pos: Vec2 }
+      >((acc, otherPlanet) => {
+        if (planet === otherPlanet) {
+          return acc;
+        }
+        const force = lengthVec(calculateGravity(GForce, planet, otherPlanet));
+        if (acc === undefined || acc.force < force) {
+          return {
+            force: force,
+            id: otherPlanet.id,
+            pos: { x: otherPlanet.x, y: otherPlanet.y },
+          };
+        }
+        return acc;
+      }, undefined);
+
+      acc[planet.id] = {
+        points: [],
+        primaryBody: primaryResult,
+        color: planet.color,
+      };
+      return acc;
+    },
+    {}
+  );
+
+  // console.log(predictions);
 
   for (let i = 0; i < steps; i++) {
-    futurePlanets.forEach((currentPlanet, index) => {
+    futurePlanets.forEach((currentPlanet) => {
       if (currentPlanet.break) {
         return;
       }
+
       futurePlanets.forEach((gravPlanet) => {
         if (currentPlanet.type === gravPlanet.type) {
           return;
@@ -92,70 +131,60 @@ export const drawOrbit = (
         currentPlanet.vel.y += deltaV.y;
       });
 
-      let sunDist = origo();
-
-      // // if (currentSunName !== "") {
-      const currentSunName = currentPlanet.homeSystem?.sun?.name ?? "";
-      const currentSun =
-        worldObjectArray.find((p) => p.name === currentSunName) ?? origo();
-
-      const futureSun =
-        futurePlanets.find((p) => p.name === currentSunName) ?? origo();
-      // if (currentSunName === "") {
-      //   console.log(futureSun, currentPlanet);
-      // }
-
-      sunDist = sub(
-        { x: currentSun.x, y: currentSun.y },
-        { x: futureSun.x, y: futureSun.y }
-      );
-
-      // const currentSunName = currentPlanet.homeSystem?.sun?.name ?? "";
-      // const currentSun =
-      //   worldObjectArray.find((p) => p.name === currentSunName) ?? origo();
-
-      // const futureSun =
-      //   futurePlanets.find((p) => p.name === currentSunName) ?? origo();
-
-      const futureRelativePos = sub(currentPlanet, futureSun);
-      const futureDist = sub(currentPlanet, futureSun);
-
       currentPlanet.x += currentPlanet.vel.x * timeStep;
       currentPlanet.y += currentPlanet.vel.y * timeStep;
 
-      if (doesPlanetCollideWithAny(currentPlanet, futurePlanets)) {
-        currentPlanet.break = true;
-        futurePositions[index].unshift({
-          x:
-            (currentPlanet.x - player.x - sunDist.x - futureDist.x) *
-            worldContainer.scale.x,
-          y:
-            (currentPlanet.y - player.y - sunDist.y - futureDist.y) *
-            worldContainer.scale.y,
-        });
-        // futurePositions[index].unshift({
-        //   x: (currentSun.x - player.x + futureDist.x) * worldContainer.scale.x,
-        //   y: (currentSun.y - player.y + futureDist.y) * worldContainer.scale.y,
-        // });
-        return;
-      }
+      // if (doesPlanetCollideWithAny(currentPlanet, futurePlanets)) {
+      //   currentPlanet.break = true;
+      //   predictions[currentPlanet.id].points.push({
+      //     x: (currentPlanet.x ) ,
+      //     y: (currentPlanet.y ) ,
+      //   });
 
-      // futurePositions[index].unshift({
-      //   x: (currentPlanet.x - player.x - sunDist.x) * worldContainer.scale.x,
-      //   y: (currentPlanet.y - player.y - sunDist.y) * worldContainer.scale.y,
-      // });
-      futurePositions[index].unshift({
-        x:
-          (futureRelativePos.x - player.x - sunDist.x) * worldContainer.scale.x,
-        y:
-          (futureRelativePos.y - player.y - sunDist.y) * worldContainer.scale.y,
+      //   return;
+      // }
+
+      predictions[currentPlanet.id].points.push({
+        x: currentPlanet.x,
+        y: currentPlanet.y,
       });
-      // futurePositions[index].unshift({
-      //   x: (currentSun.x - player.x) * worldContainer.scale.x,
-      //   y: (currentSun.y - player.y) * worldContainer.scale.y,
-      // });
     });
   }
+
+  const drawData = Object.values(predictions).map((prediction) => {
+    return {
+      points: prediction.points.map((point, pointIndex) => {
+        if (prediction.primaryBody === undefined) {
+          return point;
+        }
+
+        // return point;
+
+        const primaryBodyPos =
+          predictions[prediction.primaryBody.id].points[pointIndex];
+        const primaryBodyDelta = sub(
+          primaryBodyPos,
+          prediction.primaryBody.pos
+        );
+
+        if (pointIndex === 0) {
+          // console.log(
+          //   "primary",
+          //   primaryBodyPos,
+          //   prediction.primaryBody.pos,
+          //   primaryBodyDelta,
+          //   prediction.color
+          // );
+          console.log("delta", primaryBodyDelta);
+        }
+        const adjustedPos = sub(point, primaryBodyDelta);
+        return adjustedPos;
+      }),
+      color: prediction.color,
+    };
+  });
+
+  // console.log(drawData);
 
   futureTrailGraphics.clear();
   const screenCenter = {
@@ -163,17 +192,25 @@ export const drawOrbit = (
     y: app.renderer.height / 2,
   };
 
-  futurePositions.forEach((positionArray: Vec2[]) => {
+  drawData.forEach((planetDrawData) => {
     futureTrailGraphics.moveTo(
-      positionArray[0].x + screenCenter.x,
-      positionArray[0].y + screenCenter.y
+      (planetDrawData.points[0].x - player.x) * worldContainer.scale.x +
+        screenCenter.x,
+      (planetDrawData.points[0].y - player.y) * worldContainer.scale.y +
+        screenCenter.y
     );
-    for (let i = 1; i < positionArray.length; i++) {
+    for (let i = 1; i < planetDrawData.points.length; i++) {
       futureTrailGraphics.lineTo(
-        positionArray[i].x + screenCenter.x,
-        positionArray[i].y + screenCenter.y
+        (planetDrawData.points[i].x - player.x) * worldContainer.scale.x +
+          screenCenter.x,
+        (planetDrawData.points[i].y - player.y) * worldContainer.scale.y +
+          screenCenter.y
       );
     }
-    futureTrailGraphics.stroke({ width: 10, color: 0xff0000, alpha: 1 });
+    futureTrailGraphics.stroke({
+      width: 5,
+      color: planetDrawData.color,
+      alpha: 1,
+    });
   });
 };

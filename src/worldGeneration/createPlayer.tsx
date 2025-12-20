@@ -5,10 +5,11 @@ import { screenSize } from "../world";
 import { divVar } from "../math/vec";
 import { SolarSystem } from "./createSolarSystem";
 import { createWorldObject } from "./createWorldObject";
+import { Sun } from "./objects/createSun";
 
 export type Player = {
   type: "player";
-  name: string;
+  id: string;
   x: number;
   y: number;
   vel: Vec2;
@@ -17,6 +18,7 @@ export type Player = {
   rotation: number;
   mass: number;
   homesystem: SolarSystem | undefined;
+  primaryBody: Sun;
 
   sprite: Sprite;
 };
@@ -30,7 +32,7 @@ export const createPlayer = async (pos: Vec2) => {
 
   const player: Player = {
     type: "player",
-    name: "A41-27 Hak",
+    id: "A41-27 Hak",
     x: pos.x,
     y: pos.y,
     vel: origo(),
@@ -39,6 +41,8 @@ export const createPlayer = async (pos: Vec2) => {
     rotation: rotation,
     mass: 1,
     homesystem: undefined,
+    primaryBody: origo() as Sun,
+    color: "blue",
 
     sprite: sprite,
   };

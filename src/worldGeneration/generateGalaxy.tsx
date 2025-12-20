@@ -22,7 +22,8 @@ export const generateGalaxy = () => {
     planets: [],
   };
 
-  const blackHoleSize = 1000000 * worldScale;
+  // const blackHoleSize = 1000000 * worldScale;
+  const blackHoleSize = 10000 * worldScale;
   // const blackHoleSize = 1 * worldScale;
 
   const protoBlackhole: ProtoBlackhole = {
@@ -33,6 +34,8 @@ export const generateGalaxy = () => {
     radius: blackHoleSize,
     mass: blackHoleSize * blackHoleSize * blackHoleSize,
     vel: origo(),
+    primaryBody: galaxy.blackhole,
+    color: "grey",
 
     galaxy: galaxy,
   };

@@ -9,12 +9,13 @@ import { createWorldObject } from "../createWorldObject";
 import { add } from "../../math/vec";
 import { calculateOrbitSpeed } from "../../math/calculateOrbitSpeed";
 import { Galaxy } from "../generateGalaxy";
-import { Sun } from "./createSun";
 import { Blackhole } from "./createBlackhole";
+import { Sun } from "./createSun";
+import { randomColor } from "../../randomColor";
 
 export type Planet = {
   type: "planet";
-  name: string;
+  id: string;
   x: number;
   y: number;
   vel: Vec2;
@@ -24,9 +25,19 @@ export type Planet = {
   radius: number;
   rotation: number;
   homeSystem: SolarSystem;
+  primaryBody: Sun;
 
   sprite: Sprite;
 };
+
+export function randomLetters(len: number) {
+  const chars = "abcdefghijklmnopqrstuvwxyz";
+  let out = "";
+  for (let i = 0; i < len; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
 
 export type Vec2 = {
   x: number;
@@ -60,11 +71,13 @@ export const createPlanet = async (
 
   const planet: Planet = {
     ...protoPlanet,
-    name: "FUS",
+    id: randomLetters(15),
     type: "planet",
     vel: origo(),
     rotation: rotation,
     homeSystem: protoPlanet.homeSystem,
+    primaryBody: protoPlanet.homeSystem.sun,
+    color: randomColor(),
 
     sprite: sprite,
   };

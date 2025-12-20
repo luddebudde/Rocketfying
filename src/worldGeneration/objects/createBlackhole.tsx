@@ -10,7 +10,7 @@ import { Galaxy } from "../generateGalaxy";
 
 export type Blackhole = {
   type: "blackhole";
-  name: string;
+  id: string;
   x: number;
   y: number;
   radius: number;
@@ -19,6 +19,7 @@ export type Blackhole = {
   vel: Vec2;
 
   galaxy: Galaxy;
+  primaryBody: Blackhole;
   sprite: Sprite;
 };
 
@@ -31,6 +32,7 @@ export type ProtoBlackhole = {
   mass: number;
   vel: Vec2;
   galaxy: Galaxy;
+  primaryBody: Blackhole;
 };
 
 export const createBlackhole = async (blackholePrototype: ProtoBlackhole) => {

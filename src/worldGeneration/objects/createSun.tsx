@@ -6,15 +6,16 @@ import { createSprite } from "../../createSprite";
 import { findElement } from "../../findElement";
 import { ProtoPlanet, SolarSystem } from "../createSolarSystem";
 import { createWorldObject } from "../createWorldObject";
-import { origo, Vec2 } from "./createPlanet";
+import { origo, randomLetters, Vec2 } from "./createPlanet";
 import { Galaxy } from "../generateGalaxy";
 import { calculateOrbitSpeed } from "../../math/calculateOrbitSpeed";
 import { player } from "../createPlayer";
 import { add } from "../../math/vec";
+import { randomColor } from "../../randomColor";
 
 export type Sun = {
   type: "sun";
-  name: string;
+  id: string;
   x: number;
   y: number;
   vel: Vec2;
@@ -24,19 +25,11 @@ export type Sun = {
   radius: number;
   rotation: number;
   homeSystem: SolarSystem;
+  primaryBody: Sun;
   galaxy: Galaxy;
 
   sprite: Sprite;
 };
-
-function randomLetters(len: number) {
-  const chars = "abcdefghijklmnopqrstuvwxyz";
-  let out = "";
-  for (let i = 0; i < len; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return out;
-}
 
 export const createSun = async (
   protoSun: ProtoPlanet,
@@ -63,11 +56,13 @@ export const createSun = async (
   const sun: Sun = {
     ...protoSun,
     type: "sun",
-    name: randomLetters(15),
+    id: randomLetters(15),
     rotation: rotation,
     vel: vel,
     galaxy: galaxy,
     homeSystem: solarSystem,
+    primaryBody: solarSystem.sun,
+    color: randomColor(),
 
     sprite: sprite,
   };
