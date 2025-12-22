@@ -6,6 +6,7 @@ import { getDirection, getDistance } from "../math/getDistance";
 import { calculateOrbitSpeed } from "../math/calculateOrbitSpeed";
 import { createSun, Sun } from "./objects/createSun";
 import { Galaxy } from "./generateGalaxy";
+import { masses } from "../masses";
 
 export type ProtoPlanet = {
   mass: number;
@@ -26,8 +27,8 @@ export type SolarSystem = {
 };
 
 export const createSolarSystem = async (centerPos: Vec2, galaxy: Galaxy) => {
-  // const planetCount = Math.ceil(Math.random() * 8 + 3);
-  const planetCount = 0;
+  const planetCount = Math.ceil(Math.random() * 8 + 3);
+  // const planetCount = 0;
 
   const solarSystem: SolarSystem = {
     name: "",
@@ -38,14 +39,14 @@ export const createSolarSystem = async (centerPos: Vec2, galaxy: Galaxy) => {
     radius: 0,
   };
 
-  const sunSize = 10000 * worldScale;
+  const sunMass = masses.sun;
   // const sunSize = 10 * worldScale;
   const protoSun: ProtoPlanet = {
     type: "sun",
     x: centerPos.x,
     y: centerPos.y,
-    radius: sunSize,
-    mass: sunSize * sunSize * sunSize,
+    mass: sunMass,
+    radius: Math.pow(sunMass, 1 / 3),
     vel: origo(),
     // homeSystem: solarSystem,
     // galaxy: galaxy,
@@ -57,7 +58,7 @@ export const createSolarSystem = async (centerPos: Vec2, galaxy: Galaxy) => {
   // sun.vel = calculateOrbitSpeed(GForce, sun, blackhole);
 
   let distanceFromSurface = 100;
-  const averageDistStep = 10000;
+  const averageDistStep = 3e2;
 
   // createPlanet(sun, "sun");
 
@@ -65,15 +66,14 @@ export const createSolarSystem = async (centerPos: Vec2, galaxy: Galaxy) => {
   console.log(sun);
 
   for (let i = 0; i < planetCount; i++) {
-    const planetSize = 0.05 * sun.radius;
+    const planetMass = masses.planet;
+    const planetRadius = Math.pow(planetMass, 1 / 3);
+    const r = Math.random();
     // TODO random distance from sun's surface
-    const minDist = (sun.radius * 2 + planetSize / 2) * 1.2;
-    const additionalDist =
-      averageDistStep * i - (Math.random() + 0.5) * planetSize * 3;
-    const distanceOut = Math.max(
-      minDist + additionalDist,
-      minDist + planetSize * 1.2
-    );
+    const minDist = (sun.radius * 3 + protoSun.radius / 2) * 1.2;
+    const additionalDist = r * r * protoSun.radius * 25;
+    const distanceOut = minDist + additionalDist;
+
     solarSystem.radius = distanceOut * 1.5;
 
     //   TODO add back random angle
@@ -85,8 +85,8 @@ export const createSolarSystem = async (centerPos: Vec2, galaxy: Galaxy) => {
     const pos = add(relPos, centerPos);
 
     const planet: ProtoPlanet = {
-      radius: planetSize,
-      mass: planetSize * planetSize * planetSize,
+      radius: planetRadius,
+      mass: planetMass,
       x: pos.x,
       y: pos.y,
       vel: origo(),

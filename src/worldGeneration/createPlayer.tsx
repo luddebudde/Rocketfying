@@ -1,11 +1,12 @@
 import { Sprite } from "pixi.js";
 import { origo, Vec2 } from "./objects/createPlanet";
 import { createSprite } from "../createSprite";
-import { screenSize } from "../world";
 import { divVar } from "../math/vec";
 import { SolarSystem } from "./createSolarSystem";
 import { createWorldObject } from "./createWorldObject";
 import { Sun } from "./objects/createSun";
+import { screenSize } from "../world";
+import { masses } from "../masses";
 
 export type Player = {
   type: "player";
@@ -18,7 +19,7 @@ export type Player = {
   rotation: number;
   mass: number;
   homesystem: SolarSystem | undefined;
-  primaryBody: Sun;
+  primaryBody: Vec2;
 
   sprite: Sprite;
 };
@@ -39,10 +40,10 @@ export const createPlayer = async (pos: Vec2) => {
     thrust: 0.1,
     radius: 1,
     rotation: rotation,
-    mass: 1,
+    mass: masses.player,
     homesystem: undefined,
-    primaryBody: origo() as Sun,
-    color: "blue",
+    primaryBody: origo(),
+    color: "white",
 
     sprite: sprite,
   };

@@ -19,7 +19,6 @@ import { findClosestPlanet } from "./findClosestPlanet";
 import { getDistance } from "./math/getDistance";
 import { generateGalaxy } from "./worldGeneration/generateGalaxy";
 import { drawOrbit } from "./drawOrbit";
-import { doCirclesOverlap } from "./math/doCirclesOverlapp";
 import { player } from "./worldGeneration/createPlayer";
 
 (async () => {
@@ -38,32 +37,16 @@ import { player } from "./worldGeneration/createPlayer";
   bgSprite.alpha = 0;
 
   app.stage.addChild(bgSprite);
+  // app.renderer.layout.enableDebug(true);
 
-  // for (let i = 0; i < 5; i++) {
-  //   createPlanet(
-  //     {
-  //       x: Math.random() * app.screen.width,
-  //       y: Math.random() * app.screen.height,
-  //     },
-  //     200,
-  //     "earth"
-  //   );
-  // }
-
-  generateGalaxy();
-  // createSolarSystem({ x: 10000, y: 0 });
-
+  await generateGalaxy();
   setupKeyboardListeners();
 
   player.sprite.x = app.screen.width / 2;
   player.sprite.y = app.screen.height / 2;
   worldContainer.addChild(player.sprite);
 
-  // console.log(worldContainer, "worldcointaner");
-
   app.ticker.add((time) => {
-    // bgSprite.scale = worldContainer.scale;
-
     if (keys["KeyW"]) {
       player.vel.x -=
         Math.cos(player.sprite.rotation + Math.PI / 2) * player.thrust;
@@ -89,8 +72,6 @@ import { player } from "./worldGeneration/createPlayer";
     }
 
     if (keys["KeyV"]) {
-      // console.log(findClosestPlanet(player));
-
       const closestPlanet = findClosestPlanet(player);
       console.log(closestPlanet);
 
@@ -107,48 +88,14 @@ import { player } from "./worldGeneration/createPlayer";
     // MUST FIX SO IT CAN HANDLE MULTIPLE SOLARSYSTEMS AT ONCE
     world.solarSystems.forEach((solarSystem) => {
       if (getDistance(player, solarSystem) < solarSystem.radius) {
-        // console.log(solarSystem);
-
         player.homesystem = solarSystem;
       }
     });
 
-    // bgSprite.tilePosition.x -= (player.vel.x / 10) * simulationSpeed;
-    // bgSprite.tilePosition.y -= (player.vel.y / 10) * simulationSpeed;
-
-    // From word.planets => world.worldObjects
-    // "planets" are not suns/blackholes/entities
-    // console.log(world.worldObjects);
-
     drawOrbit(GForce, world.worldObjects, player);
 
     world.worldObjects.forEach((planet) => {
-      // if (simulationSpeed <= 10) {
-      //   const gravityForce = calculateGravity(GForce, player, planet);
-
-      //   const acceleration = divVar(gravityForce, player.mass);
-      //   const deltaV = multVar(acceleration, time.deltaTime * simulationSpeed);
-      //   player.vel.x += deltaV.x;
-      //   player.vel.y += deltaV.y;
-      // }
-
-      // if (planet.type === "planet") {
-      //   drawOrbit(planet);
-      // }
-
       world.worldObjects.forEach((secondPlanet) => {
-        // if (planet.type === "player") {
-        //   // console.log(player);
-
-        //   return;
-        // }
-        // if (
-        //   planet.homeSystem === undefined ||
-        //   secondPlanet.homeSystem === undefined
-        // ) {
-        //   return;
-        // }
-        // if (doCirclesOverlap(planet.homeSystem, secondPlanet.homeSystem)) {
         const gravityForce = calculateGravity(GForce, planet, secondPlanet);
 
         const acceleration = divVar(gravityForce, planet.mass);
@@ -159,10 +106,7 @@ import { player } from "./worldGeneration/createPlayer";
       });
 
       planet.sprite.rotation -= 0.0005;
-      // planet.sprite.rotation -= (5 * time.deltaTime) / (planet.mass / 500);
     });
-
-    // console.log(time.deltaTime);
 
     world.worldObjects.forEach((worldObject) => {
       changeWorldObject(

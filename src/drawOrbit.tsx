@@ -13,16 +13,14 @@ import {
   doesPlanetCollideWithAny,
 } from "./math/doCirclesOverlapp";
 
-interface OrbitalTrail {
-  positions: Vec2[];
-  maxLength: number;
-}
-
-const playerTrail: OrbitalTrail = { positions: [], maxLength: 200 };
-
 function cloneObject(p: GameObject) {
   return {
-    ...p,
+    // ...p,
+    mass: p.mass,
+    type: p.type,
+    radius: p.radius,
+    color: p.color,
+    id: p.id,
     x: p.x,
     y: p.y,
     break: false,
@@ -30,18 +28,8 @@ function cloneObject(p: GameObject) {
   };
 }
 
-// let graphics = new Graphics()
-// .moveTo(0, 0)
-// .lineTo(100, 100)
-// .stroke({ color: 0xff0000, pixelLine: true });
+let frameCount = 0;
 
-// Add it to the stage
-// app.stage.addChild(graphics);
-
-// Even if we scale the Graphics object, the line remains 1 pixel wide
-// graphics.scale.set(2);
-// const trailGraphics = new Graphics();
-// trailGraphics.lineStyle(2, 0x00ff00, 0.8);
 export const lineContainer = new PIXI.Container();
 app.stage.addChild(lineContainer);
 const futureTrailGraphics = new Graphics()
@@ -58,10 +46,15 @@ export const drawOrbit = (
   worldObjectArray: GameObject[],
   player: Player
 ) => {
-  const timeStep = 1;
-  const steps = 500;
+  const timeStep = 15;
+  const steps = 100;
 
-  const futurePlanets: Planet[] = worldObjectArray.map(cloneObject);
+  const futurePlanets = worldObjectArray.map(cloneObject);
+
+  if (frameCount <= 1) {
+    console.log("futureplanets", futurePlanets);
+  }
+  frameCount++;
 
   type Prediction = {
     points: Vec2[];
@@ -74,7 +67,7 @@ export const drawOrbit = (
         };
   };
 
-  const predictions = worldObjectArray.reduce<Record<string, Prediction>>(
+  const predictions = futurePlanets.reduce<Record<string, Prediction>>(
     (acc, planet) => {
       const primaryResult = futurePlanets.reduce<
         undefined | { id: string; force: number; pos: Vec2 }
@@ -107,6 +100,20 @@ export const drawOrbit = (
 
   for (let i = 0; i < steps; i++) {
     futurePlanets.forEach((currentPlanet) => {
+      if (doesPlanetCollideWithAny(currentPlanet, futurePlanets)) {
+        currentPlanet.break = true;
+        predictions[currentPlanet.id].points.push({
+          x: currentPlanet.x,
+          y: currentPlanet.y,
+        });
+
+        return;
+      }
+
+      predictions[currentPlanet.id].points.push({
+        x: currentPlanet.x,
+        y: currentPlanet.y,
+      });
       if (currentPlanet.break) {
         return;
       }
@@ -121,33 +128,15 @@ export const drawOrbit = (
           gravPlanet
         );
 
-        const acceleration = divVar(
-          multVar(gravityForce, timeStep),
-          currentPlanet.mass
-        );
+        const acceleration = divVar(gravityForce, currentPlanet.mass);
 
-        const deltaV = acceleration;
+        const deltaV = multVar(acceleration, timeStep);
         currentPlanet.vel.x += deltaV.x;
         currentPlanet.vel.y += deltaV.y;
       });
 
       currentPlanet.x += currentPlanet.vel.x * timeStep;
       currentPlanet.y += currentPlanet.vel.y * timeStep;
-
-      // if (doesPlanetCollideWithAny(currentPlanet, futurePlanets)) {
-      //   currentPlanet.break = true;
-      //   predictions[currentPlanet.id].points.push({
-      //     x: (currentPlanet.x ) ,
-      //     y: (currentPlanet.y ) ,
-      //   });
-
-      //   return;
-      // }
-
-      predictions[currentPlanet.id].points.push({
-        x: currentPlanet.x,
-        y: currentPlanet.y,
-      });
     });
   }
 
@@ -175,7 +164,6 @@ export const drawOrbit = (
           //   primaryBodyDelta,
           //   prediction.color
           // );
-          console.log("delta", primaryBodyDelta);
         }
         const adjustedPos = sub(point, primaryBodyDelta);
         return adjustedPos;
@@ -192,7 +180,7 @@ export const drawOrbit = (
     y: app.renderer.height / 2,
   };
 
-  drawData.forEach((planetDrawData) => {
+  drawData.forEach((planetDrawData, index) => {
     futureTrailGraphics.moveTo(
       (planetDrawData.points[0].x - player.x) * worldContainer.scale.x +
         screenCenter.x,
@@ -200,17 +188,25 @@ export const drawOrbit = (
         screenCenter.y
     );
     for (let i = 1; i < planetDrawData.points.length; i++) {
-      futureTrailGraphics.lineTo(
-        (planetDrawData.points[i].x - player.x) * worldContainer.scale.x +
-          screenCenter.x,
-        (planetDrawData.points[i].y - player.y) * worldContainer.scale.y +
-          screenCenter.y
-      );
+      const alpha = (1 - i / planetDrawData.points.length) * 0.5;
+      futureTrailGraphics
+        .setStrokeStyle({
+          width: 5,
+          color: planetDrawData.color,
+          alpha: alpha,
+        })
+        .lineTo(
+          (planetDrawData.points[i].x - player.x) * worldContainer.scale.x +
+            screenCenter.x,
+          (planetDrawData.points[i].y - player.y) * worldContainer.scale.y +
+            screenCenter.y
+        )
+        .stroke();
     }
-    futureTrailGraphics.stroke({
-      width: 5,
-      color: planetDrawData.color,
-      alpha: 1,
-    });
+    // futureTrailGraphics.stroke({
+    //   width: 5,
+    //   color: planetDrawData.color,
+    //   alpha: 0.5,
+    // });
   });
 };

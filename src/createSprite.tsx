@@ -24,21 +24,7 @@ export const createSprite = async (
   sprite.height = height;
   sprite.rotation = rotation;
 
-  // console.log(img);
-
-  // console.log(sprite, "sprite", app, "app");
-
   worldContainer.addChild(sprite);
 
-  // console.log(sprite.scale);
-
-  // sprite.scale = multVar(sprite.scale, cameraScale);
-
-  // sprite.scale *= cameraScale;
-
-  // app.stage.addChild(sprite);
-  // if (!app.stage.getChildByLabel(worldContainer)) {
-
-  // }
   return sprite;
 };

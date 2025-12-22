@@ -25,9 +25,9 @@ export const screenSize: Vec2 = {
   y: app.screen.height,
 };
 
-export const GForce: number = 0.0001;
+export const GForce: number = 0.00005;
 export const worldScale = 1;
-export const simulationSpeed: number = 1;
+export const simulationSpeed: number = 5;
 // export const getScreenSize = (): Vec2 => ({
 //   x: app.screen.width,
 //   y: app.screen.height,
